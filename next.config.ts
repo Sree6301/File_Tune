@@ -1,14 +1,15 @@
 import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
-const backendUrl = (process.env.BACKEND_URL ?? "").trim().replace(/\/+$/, "");
 
-if (process.env.VERCEL && !/^https:\/\//.test(backendUrl)) {
-  throw new Error("Set BACKEND_URL in Vercel to the address of the Render service, for example https://kaveri-api.onrender.com");
-}
+// Accepts the address with or without https:// and a slash at the end.
+const given = (process.env.BACKEND_URL ?? "").trim().replace(/\/+$/, "");
+const backendUrl = given && !/^https?:\/\//.test(given) ? `https://${given}` : given;
 
-if (process.env.VERCEL && !process.env.KAVERI_PROXY_SECRET) {
-  throw new Error("Set KAVERI_PROXY_SECRET in Vercel to the same value as on Render");
+// The site is built without these, so it can be online before the API is. Until then src/proxy.ts answers for the API.
+if (process.env.VERCEL) {
+  if (!backendUrl) console.warn("\nBACKEND_URL is not set: signing in will not work. Add the Render address in Vercel, then deploy again.\n");
+  if (!process.env.KAVERI_PROXY_SECRET) console.warn("\nKAVERI_PROXY_SECRET is not set: visitors will share one rate limit. Copy it from Render, then deploy again.\n");
 }
 
 const contentSecurityPolicy = [

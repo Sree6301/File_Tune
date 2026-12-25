@@ -69,7 +69,7 @@ export type Dataset = {
 };
 export type DatasetPreview = { dataset: Dataset; preview_rows?: { instruction: string; input?: string; output: string }[] };
 
-export type VaultEntry = { connected: boolean; username: string };
+export type VaultEntry = { connected: boolean; username: string; can_chat?: boolean };
 export type Vault = { huggingface: VaultEntry; kaggle: VaultEntry };
 
 export type Model = { id: string; label: string; provider: string };

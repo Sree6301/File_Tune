@@ -17,7 +17,7 @@ const ACCOUNTS = {
   kaggle: {
     name: "Kaggle", field: "key", label: "API token", placeholder: "KGAT_...", link: "https://www.kaggle.com/settings",
     about: "Lends you a free GPU for training, usually 30 hours a week.",
-    help: <>On the page below, under API, choose <strong className="text-ink">Generate new token</strong> and copy it. Your username is found from it. The full text of an old kaggle.json file works too.</>,
+    help: <>On the page below, under API, choose <strong className="text-ink">Generate new token</strong> and copy it. Your username is found from it. The full text of an old kaggle.json file works too. <strong className="text-ink">Verify your phone number on the same page</strong>, or Kaggle gives training no GPU and no internet.</>,
   },
 } as const;
 export type AccountId = keyof typeof ACCOUNTS;
@@ -61,6 +61,7 @@ export function AccountKey({ id, entry, onChange, canDisconnect = false, childre
             <p className="flex items-center gap-2"><CheckCircleIcon aria-hidden size={22} weight="fill" className="text-leaf" />Connected as <strong>{entry.username}</strong></p>
             {canDisconnect && <Button look="line" onClick={disconnect}>Disconnect</Button>}
           </div>
+          {id === "huggingface" && entry.can_chat === false && <AllowChat onChange={onChange} />}
           {children}
         </>
       ) : (
@@ -74,5 +75,36 @@ export function AccountKey({ id, entry, onChange, canDisconnect = false, childre
       )}
       {entry.connected && error && <Notice kind="bad" title="Not disconnected">{error}</Notice>}
     </section>
+  );
+}
+
+/** The token can save models but not run them. Its rights can be changed on Hugging Face, so the same token keeps working. */
+function AllowChat({ onChange }: { onChange: (vault: Vault) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  async function check() {
+    setBusy(true);
+    setProblem("");
+    try {
+      const vault = await api<Vault>("/api/v3/vault/huggingface", "POST", {});
+      onChange(vault);
+      if (vault.huggingface.can_chat === false) setProblem("Hugging Face still says no. Save the change there, wait a few seconds and check again.");
+    } catch (e) {
+      setProblem(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-4 border-t border-line pt-5">
+      <Notice kind="warn" title="One more right is needed for language models">Training works. For agents, let this same token run models too:</Notice>
+      <ol className="list-decimal space-y-1.5 pl-5">
+        <li>Open <a className="link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">your access tokens</a>.</li>
+        <li>Next to this token, open the menu and choose <strong>Edit permissions</strong>.</li>
+        <li>Under Inference, tick <strong>Make calls to Inference Providers</strong>, then save.</li>
+      </ol>
+      {problem && <Notice kind="bad" title="Not allowed yet">{problem}</Notice>}
+      <Button look="line" busy={busy} onClick={check}>{busy ? "Checking" : "Check again"}</Button>
+    </div>
   );
 }

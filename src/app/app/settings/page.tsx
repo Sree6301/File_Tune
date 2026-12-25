@@ -157,8 +157,8 @@ function LanguageModel({ vault, providers, reload }: { vault: Vault; providers: 
   return (
     <Card title="Language model" about="Writes for your agents, and for assistants that answer in full sentences. The provider counts the use on your own account." connected={connected.length > 0 || Boolean(providers.hf?.connected)}>
       {vault.huggingface.connected && (
-        <Line name="Hugging Face" note={providers.hf?.connected ? `On. Uses your account ${vault.huggingface.username}` : "Off for language models"}>
-          {providers.hf?.connected ? <Button look="line" onClick={() => disconnect("/api/ws/providers/hf")}>Disconnect</Button> : <Button look="line" onClick={useAccount}>Use it</Button>}
+        <Line name="Hugging Face" note={providers.hf?.connected ? `On. Uses your account ${vault.huggingface.username}` : vault.huggingface.can_chat === false ? "Your token may not run models yet. See Hugging Face on this page" : "Off for language models"}>
+          {vault.huggingface.can_chat === false ? null : providers.hf?.connected ? <Button look="line" onClick={() => disconnect("/api/ws/providers/hf")}>Disconnect</Button> : <Button look="line" onClick={useAccount}>Use it</Button>}
         </Line>
       )}
       {connected.map((id) => <Line key={id} name={PROVIDERS[id].name} note={providers[id]?.default_model ?? ""}><Button look="line" onClick={() => disconnect(`/api/ws/providers/${id}`)}>Disconnect</Button></Line>)}

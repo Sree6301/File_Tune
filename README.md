@@ -15,7 +15,7 @@ Open http://localhost:3000. Check a change with `npm run check`.
 
 ## Put it on Vercel
 
-Import this repository, keep the build settings, and add three variables before the first build:
+Import this repository, keep the build settings, and add three variables. The first build works without them; sign-in does not. Redeploy after adding or changing one.
 
 | Name | Value |
 | --- | --- |
