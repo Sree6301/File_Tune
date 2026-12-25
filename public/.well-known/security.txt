@@ -1,0 +1,6 @@
+Contact: mailto:security@kaveriai.in
+Expires: 2027-11-30T23:59:59.000Z
+Preferred-Languages: en, te, hi
+Canonical: https://kaveriai.in/.well-known/security.txt
+Policy: https://kaveriai.in/privacy
+Acknowledgments: https://kaveriai.in/contact
